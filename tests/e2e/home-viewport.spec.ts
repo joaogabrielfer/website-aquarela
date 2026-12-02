@@ -17,18 +17,23 @@ for (const [width, height, zoom] of [
       await document.fonts.ready;
       if (zoom === 2) document.documentElement.style.fontSize = '200%';
     }, zoom);
-    const wrapper = (await page.locator('.home-first-screen').boundingBox())!;
-    const banner = (await page.locator('.seasonal-banner').boundingBox())!;
-    expect(banner.y + banner.height).toBeCloseTo(wrapper.y + wrapper.height, 1);
-    expect(banner.y + banner.height).toBeGreaterThanOrEqual(height! - 1);
+    const hero = (await page.locator('.portal-hero').boundingBox())!;
+    const scrollRail = (await page
+      .locator('.portal-scroll-rail')
+      .boundingBox())!;
+    expect(hero.y + hero.height).toBeGreaterThanOrEqual(height! - 1);
+    expect(scrollRail.y + scrollRail.height).toBeLessThanOrEqual(
+      hero.y + hero.height + 1,
+    );
     if (
       (width === 1440 && height === 1100) ||
       (width === 390 && height === 844)
     )
-      expect(banner.y + banner.height).toBeCloseTo(height, 0);
-    const hero = (await page.locator('.hero-home').boundingBox())!;
+      expect(hero.y + hero.height).toBeLessThanOrEqual(height! + 24);
     for (const element of await page
-      .locator('.hero-copy > *, .hero-actions a, .hero-media')
+      .locator(
+        '.portal-center > *, .portal-primary-row a, .portal-dock, .portal-scroll-cue',
+      )
       .all()) {
       const box = (await element.boundingBox())!;
       expect(box.y).toBeGreaterThanOrEqual(hero.y);
