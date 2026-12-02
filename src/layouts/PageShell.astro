@@ -9,7 +9,6 @@ import { ENABLE_SMOOTH_SCROLL, IS_CF_PREVIEW, SITE_URL } from '../lib/env';
 import { getPublicSchool } from '../lib/content/school';
 import SmoothScroll from '../islands/SmoothScroll.svelte';
 import EditorialMotion from '../islands/EditorialMotion.svelte';
-import HomeVariantSwitcher from '../islands/HomeVariantSwitcher.svelte';
 
 interface Props {
   title: string;
@@ -27,7 +26,6 @@ const {
   forceNoindex = false,
 } = Astro.props;
 const noindex = IS_CF_PREVIEW || forceNoindex;
-const showVariantSwitcher = import.meta.env.DEV || IS_CF_PREVIEW;
 const school = getPublicSchool();
 const fullTitle =
   title === 'Aquarela Colégio e Curso | Paulista/PE'
@@ -125,10 +123,6 @@ const jsonLd = {
       overlay={headerOverlay}
     /><main id="main-content" tabindex="-1"><slot /></main><Footer />{
       ENABLE_SMOOTH_SCROLL && <SmoothScroll client:load />
-    }<EditorialMotion client:load />{
-      showVariantSwitcher && (
-        <HomeVariantSwitcher client:load currentPath={Astro.url.pathname} />
-      )
-    }</body
+    }<EditorialMotion client:load /></body
   >
 </html>
