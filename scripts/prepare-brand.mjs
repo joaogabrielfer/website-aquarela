@@ -46,17 +46,58 @@ const symbol = await sharp(trimmed)
   })
   .png()
   .toBuffer();
-for (const [filename, size] of [
-  ['favicon-32.png', 32],
-  ['favicon-192.png', 192],
-  ['apple-touch-icon.png', 180],
-  ['favicon-512.png', 512],
+// O símbolo vem sobre fundo branco. Para o ícone não aparecer como um quadrado
+// branco na aba, o branco vira transparência. As cores da marca têm sempre um
+// canal próximo de zero, então ficam opacas; só o branco e a borda suavizada
+// (mistura de cor com branco) ganham alfa, com a cor original recuperada.
+const { data: symbolPixels, info: symbolInfo } = await sharp(symbol)
+  .ensureAlpha()
+  .raw()
+  .toBuffer({ resolveWithObject: true });
+const OPAQUE_DISTANCE = 200;
+for (let i = 0; i < symbolPixels.length; i += 4) {
+  const distance =
+    255 - Math.min(symbolPixels[i], symbolPixels[i + 1], symbolPixels[i + 2]);
+  const alpha = Math.min(1, distance / OPAQUE_DISTANCE);
+  if (alpha === 0) {
+    symbolPixels.fill(0, i, i + 4);
+    continue;
+  }
+  for (let c = 0; c < 3; c++) {
+    const unblended = 255 - (255 - symbolPixels[i + c]) / alpha;
+    symbolPixels[i + c] = Math.max(0, Math.min(255, Math.round(unblended)));
+  }
+  symbolPixels[i + 3] = Math.round(alpha * symbolPixels[i + 3]);
+}
+const transparentSymbol = await sharp(symbolPixels, { raw: symbolInfo })
+  .trim({ threshold: 1 })
+  .png()
+  .toBuffer();
+
+const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
+const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
+// Margem por lado: pequena nos favicons (o símbolo deve ocupar a aba) e maior no
+// ícone da Apple, que precisa de fundo opaco e é recortado com cantos arredondados.
+for (const [filename, size, marginRatio, background] of [
+  ['favicon-32.png', 32, 0.03, TRANSPARENT],
+  ['favicon-192.png', 192, 0.04, TRANSPARENT],
+  ['favicon-512.png', 512, 0.04, TRANSPARENT],
+  ['apple-touch-icon.png', 180, 0.12, WHITE],
 ]) {
-  await sharp(symbol)
-    .resize(size, size, {
-      fit: 'contain',
-      background: { r: 255, g: 255, b: 255, alpha: 1 },
+  const margin = Math.max(1, Math.round(size * marginRatio));
+  const inner = size - margin * 2;
+  const resized = await sharp(transparentSymbol)
+    .resize(inner, inner, { fit: 'contain', background: TRANSPARENT })
+    .extend({
+      top: margin,
+      bottom: margin,
+      left: margin,
+      right: margin,
+      background: TRANSPARENT,
     })
     .png()
-    .toFile(`public/${filename}`);
+    .toBuffer();
+  const output = sharp(resized);
+  if (background.alpha === 1) output.flatten({ background });
+  await output.png().toFile(`public/${filename}`);
 }
