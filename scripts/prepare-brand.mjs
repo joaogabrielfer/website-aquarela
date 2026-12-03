@@ -75,29 +75,58 @@ const transparentSymbol = await sharp(symbolPixels, { raw: symbolInfo })
   .toBuffer();
 
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
-const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
-// Margem por lado: pequena nos favicons (o símbolo deve ocupar a aba) e maior no
-// ícone da Apple, que precisa de fundo opaco e é recortado com cantos arredondados.
-for (const [filename, size, marginRatio, background] of [
-  ['favicon-32.png', 32, 0.03, TRANSPARENT],
-  ['favicon-192.png', 192, 0.04, TRANSPARENT],
-  ['favicon-512.png', 512, 0.04, TRANSPARENT],
-  ['apple-touch-icon.png', 180, 0.12, WHITE],
-]) {
-  const margin = Math.max(1, Math.round(size * marginRatio));
-  const inner = size - margin * 2;
-  const resized = await sharp(transparentSymbol)
-    .resize(inner, inner, { fit: 'contain', background: TRANSPARENT })
-    .extend({
-      top: margin,
-      bottom: margin,
-      left: margin,
-      right: margin,
-      background: TRANSPARENT,
-    })
+
+// Favicons: o símbolo fica sobre um disco branco, como na logo (os espaços
+// entre as faixas continuam brancos), e só o lado de fora do círculo é
+// transparente. Um contorno sutil define o disco em abas claras sem formar um
+// quadrado; em abas escuras o disco branco já se destaca sozinho.
+async function discIcon(size) {
+  const strokeWidth = Math.max(1, size * 0.025);
+  const radius = size / 2 - strokeWidth / 2 - 0.25;
+  const disc = await sharp(
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">` +
+        `<circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="#ffffff" ` +
+        `stroke="rgba(20,30,60,0.12)" stroke-width="${strokeWidth}"/></svg>`,
+    ),
+  )
     .png()
     .toBuffer();
-  const output = sharp(resized);
-  if (background.alpha === 1) output.flatten({ background });
-  await output.png().toFile(`public/${filename}`);
+  const inner = Math.round(size * 0.78);
+  const offset = Math.round((size - inner) / 2);
+  const symbolImage = await sharp(transparentSymbol)
+    .resize(inner, inner, { fit: 'contain', background: TRANSPARENT })
+    .png()
+    .toBuffer();
+  return sharp(disc)
+    .composite([{ input: symbolImage, left: offset, top: offset }])
+    .png()
+    .toBuffer();
 }
+
+for (const [filename, size] of [
+  ['favicon-32.png', 32],
+  ['favicon-192.png', 192],
+  ['favicon-512.png', 512],
+]) {
+  await sharp(await discIcon(size)).toFile(`public/${filename}`);
+}
+
+// O ícone da Apple precisa de fundo opaco; o iOS recorta os cantos sozinho.
+const appleSize = 180;
+const appleMargin = Math.round(appleSize * 0.12);
+await sharp(transparentSymbol)
+  .resize(appleSize - appleMargin * 2, appleSize - appleMargin * 2, {
+    fit: 'contain',
+    background: TRANSPARENT,
+  })
+  .extend({
+    top: appleMargin,
+    bottom: appleMargin,
+    left: appleMargin,
+    right: appleMargin,
+    background: TRANSPARENT,
+  })
+  .flatten({ background: { r: 255, g: 255, b: 255 } })
+  .png()
+  .toFile('public/apple-touch-icon.png');
