@@ -19,14 +19,9 @@ Hospedagem no Cloudflare Pages; produção na branch `main`.
   hashes de design, escolha de modo editorial ou aprovação por campo de conteúdo.
 - O site da branch deve ser o mesmo que chegará à `main`. Há um único build e
   uma única seleção de conteúdo. URLs de desenvolvimento recebem `noindex`.
-- Use o T3 Code para implementar as próximas tarefas. O coordenador inspeciona o
-  repositório, prepara o objetivo e acompanha a execução em threads do projeto
-  pela CLI `~/.t3/bin/t3` (`thread list`, `start`, `send` e `show`).
-- Reutilize a thread responsável nas iterações da mesma tarefa. Para uma nova
-  tarefa, crie uma thread focada com caminho do projeto, objetivo, escopo e
-  critérios de aceite; mantenha a branch/worktree identificada.
-- O coordenador revisa o diff e os checks antes de entregar o PR e o preview.
-  Se o T3 estiver indisponível, informe o impedimento antes de substituir o fluxo.
+- O agente da sessão implementa a tarefa diretamente, sem delegar a outros
+  agentes ou threads. Crie threads ou subagentes só quando o usuário pedir.
+- Antes de entregar o PR e o preview, revise o próprio diff e rode os checks.
 
 ## Implementação
 
