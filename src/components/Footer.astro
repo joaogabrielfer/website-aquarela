@@ -169,13 +169,38 @@ const hasContact = Boolean(
       </div>
     </div>
 
-    <div class="footer-bottom">
-      <p class="copyright">
-        © {new Date().getFullYear()} Aquarela Colégio e Curso. Todos os direitos reservados.
-      </p>
-      <a class="footer-cta focus-on-navy" href="/visite">
-        Quero conhecer <span aria-hidden="true">↗</span>
-      </a>
+    <div class="footer-base">
+      <div class="footer-bottom">
+        <p class="copyright">
+          © {new Date().getFullYear()} Aquarela Colégio e Curso. Todos os direitos
+          reservados.
+        </p>
+        <a class="footer-cta focus-on-navy" href="/visite">
+          Quero conhecer <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="footer-signature">
+        <p class="signature-line">
+          <span class="signature-dot" aria-hidden="true"></span>
+          <span>feito por</span>
+          <a
+            class="signature-link focus-on-navy"
+            href="https://github.com/joaogabrielfer"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="João no GitHub (abre em nova aba)">joão</a
+          >
+          <span>e</span>
+          <a
+            class="signature-link focus-on-navy"
+            href="https://github.com/m1guel-costa"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Miguel no GitHub (abre em nova aba)">miguel</a
+          >
+        </p>
+      </div>
     </div>
   </div>
 </footer>
@@ -186,7 +211,7 @@ const hasContact = Boolean(
     background: var(--surface-dark);
     color: #ffffff;
     padding: clamp(3rem, 6vw, 5.5rem) 0
-      calc(2rem + env(safe-area-inset-bottom, 0px));
+      calc(1.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .footer-spectrum {
@@ -355,6 +380,11 @@ const hasContact = Boolean(
     font-style: italic;
   }
 
+  .footer-base {
+    display: flex;
+    flex-direction: column;
+  }
+
   .footer-bottom {
     display: flex;
     flex-direction: column;
@@ -362,6 +392,61 @@ const hasContact = Boolean(
     gap: 16px;
     padding-top: 24px;
     border-top: 1px solid var(--border-on-dark);
+  }
+
+  .footer-signature {
+    margin-top: 20px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    display: flex;
+    justify-content: center;
+  }
+
+  .signature-line {
+    margin: 0;
+    font-family: var(--font-signature);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    color: rgba(255, 249, 238, 0.8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 0.32em;
+    row-gap: 0;
+  }
+
+  .signature-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--brand-yellow);
+    margin-right: 0.2em;
+    flex-shrink: 0;
+    opacity: 0.92;
+  }
+
+  .signature-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 2px;
+    border-radius: 6px;
+    font-weight: 500;
+    color: #fff9ee;
+    text-decoration: underline;
+    text-decoration-color: rgba(245, 184, 0, 0.6);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    text-decoration-skip-ink: auto;
+  }
+
+  @media (hover: hover) {
+    .signature-link:hover {
+      color: var(--brand-yellow);
+      text-decoration-color: var(--brand-yellow);
+    }
   }
 
   .copyright {
